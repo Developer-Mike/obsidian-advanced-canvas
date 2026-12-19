@@ -259,7 +259,6 @@ export default class CanvasHelper {
 
       const popupMenuElementRect = popupMenuElement.getBoundingClientRect()
 
-      styleMenuDropdownElement.setCssStyles({ position: 'absolute', maxHeight: 'initial' })
       styleMenuDropdownElement.setCssStyles({ top: `${popupMenuElementRect.height}px` })
 
       const canvasWrapperCenterX = canvas.wrapperEl.getBoundingClientRect().left + canvas.wrapperEl.getBoundingClientRect().width / 2
@@ -325,8 +324,6 @@ export default class CanvasHelper {
 
           const styleMenuDropdownSubmenuGroupElement = styleMenuDropdownSubmenuScrollElement.createDiv()
           styleMenuDropdownSubmenuGroupElement.classList.add('menu-group')
-
-          styleMenuDropdownSubmenuElement.setCssStyles({ position: 'absolute', maxHeight: 'initial' })
 
           const topOffset = parseFloat(window.getComputedStyle(styleMenuDropdownElement).getPropertyValue('padding-top')) + (styleMenuDropdownElement.offsetHeight - styleMenuDropdownElement.clientHeight) / 2
           styleMenuDropdownSubmenuElement.setCssStyles({ top: `${stylableAttributeElement.getBoundingClientRect().top - topOffset - popupMenuElement.getBoundingClientRect().top}px` })

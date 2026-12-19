@@ -61,7 +61,7 @@ export default class PdfAnnotationCanvasExtension extends CanvasExtension {
 
   private patchPdfEmbed(): () => void {
     const embedByExtension = this.plugin.app.embedRegistry.embedByExtension
-    const originalPdfEmbed = embedByExtension['pdf']
+    const originalPdfEmbed = (embedByExtension as Record<string, (typeof embedByExtension)['pdf'] | undefined>)['pdf']
     if (!originalPdfEmbed) {
       console.error("Failed to patch PDF embed: original embed function not found.")
       return () => { }
