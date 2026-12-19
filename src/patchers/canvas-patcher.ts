@@ -1,8 +1,8 @@
 /* eslint-disable-next-line import/no-extraneous-dependencies -- Included in Obsidian */
 import { EditorView, ViewUpdate } from "@codemirror/view"
 import { around } from "monkey-around"
-import { editorInfoField, requireApiVersion, Side, WorkspaceLeaf } from "obsidian"
-import { CanvasData, CanvasEdgeData, CanvasNodeData } from "src/@types/AdvancedJsonCanvas"
+import { editorInfoField, requireApiVersion, WorkspaceLeaf } from "obsidian"
+import { CanvasData, CanvasEdgeData, CanvasNodeData, Side } from "src/@types/AdvancedJsonCanvas"
 import { BBox, Canvas, CanvasEdge, CanvasElement, CanvasElementsData, CanvasEphemeralState, CanvasNode, CanvasPopupMenu, CanvasView, CanvasWorkspaceLeaf, NodeInteractionLayer, Position, SelectionData } from "src/@types/Canvas"
 import BBoxHelper from "src/utils/bbox-helper"
 import MigrationHelper from "src/utils/migration-helper"

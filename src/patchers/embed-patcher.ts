@@ -7,7 +7,7 @@ export default class EmbedPatcher extends Patcher {
     if (!this.plugin.settings.getSetting('enableSingleNodeLinks')) return
 
     const embedByExtension = this.plugin.app.embedRegistry.embedByExtension
-    const originalCanvasEmbed = embedByExtension['canvas']
+    const originalCanvasEmbed = (embedByExtension as Record<string, (typeof embedByExtension)['canvas'] | undefined>)['canvas']
     if (!originalCanvasEmbed) return
 
     embedByExtension['canvas'] = function (context: EmbedContext, file: TFile, subpath?: string) {

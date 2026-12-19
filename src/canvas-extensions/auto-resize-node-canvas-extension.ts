@@ -5,6 +5,8 @@ import CanvasHelper from "src/utils/canvas-helper"
 import CanvasExtension from "./canvas-extension"
 import { CanvasFileNodeData, CanvasNodeData } from "src/@types/AdvancedJsonCanvas"
 
+const MEASURE_NATURAL_HEIGHT_CLASS = 'advanced-canvas-measure-natural-height'
+
 export default class AutoResizeNodeCanvasExtension  extends CanvasExtension {
   isEnabled() { return 'autoResizeNodeFeatureEnabled' as const }
 
@@ -97,9 +99,9 @@ export default class AutoResizeNodeCanvasExtension  extends CanvasExtension {
     const renderedMarkdownContainer = node.nodeEl.querySelector(".markdown-preview-view.markdown-rendered") as HTMLElement
     if (!renderedMarkdownContainer) return
 
-    renderedMarkdownContainer.setCssStyles({ height: "min-content" })
+    renderedMarkdownContainer.classList.add(MEASURE_NATURAL_HEIGHT_CLASS)
     const newHeight = renderedMarkdownContainer.clientHeight
-    renderedMarkdownContainer.setCssStyles({ height: "" })
+    renderedMarkdownContainer.classList.remove(MEASURE_NATURAL_HEIGHT_CLASS)
 
     this.setNodeHeight(node, newHeight)
   }
@@ -111,9 +113,9 @@ export default class AutoResizeNodeCanvasExtension  extends CanvasExtension {
     const cmScroller = dom.querySelector(".cm-scroller") as HTMLElement
     if (!cmScroller) return
 
-    cmScroller.setCssStyles({ height: "min-content" })
+    cmScroller.classList.add(MEASURE_NATURAL_HEIGHT_CLASS)
     const newHeight = cmScroller.scrollHeight
-    cmScroller.setCssStyles({ height: "" })
+    cmScroller.classList.remove(MEASURE_NATURAL_HEIGHT_CLASS)
 
     this.setNodeHeight(node, newHeight)
   }

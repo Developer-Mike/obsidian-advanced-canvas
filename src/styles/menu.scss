@@ -10,3 +10,8 @@
     stroke: var(--text-on-accent);
   }
 }
+
+#style-menu-dropdown, #style-menu-dropdown-submenu {
+  position: absolute;
+  max-height: initial;
+}
