@@ -57,5 +57,6 @@ export default class NodeStylesExtension extends CanvasExtension {
     }
 
     canvas.pushHistory(canvas.getData())
+    canvas.requestSave()
   }
 }

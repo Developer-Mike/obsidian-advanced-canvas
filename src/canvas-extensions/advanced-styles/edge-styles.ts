@@ -113,6 +113,7 @@ export default class EdgeStylesExtension extends CanvasExtension {
     }
 
     canvas.pushHistory(canvas.getData())
+    canvas.requestSave()
   }
 
   private updateAllEdgesInArea(canvas: Canvas, bbox: BBox) {

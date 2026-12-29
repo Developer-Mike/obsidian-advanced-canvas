@@ -383,7 +383,7 @@ export default class CanvasPatcher extends Patcher {
           // Save the data to the file (only if the canvas is initialized)
           if (this.initialized) {
             savedData = this.canvas.getData()
-            this.canvas.view.requestSave()
+            this.canvas.requestSave()
           }
         }
 
@@ -498,7 +498,7 @@ export default class CanvasPatcher extends Patcher {
           // Save the data to the file (only if the canvas is initialized)
           if (this.initialized) {
             savedData = this.canvas.getData()
-            this.canvas.view.requestSave()
+            this.canvas.requestSave()
           }
         }
 
