@@ -1,5 +1,6 @@
 import { Menu, Notice } from 'obsidian'
 import { BBox, Canvas, CanvasEdge, CanvasElement, CanvasNode, Position, Size } from 'src/@types/Canvas'
+import { CanvasGroupNodeData, Side } from 'src/@types/AdvancedJsonCanvas'
 import BBoxHelper from "src/utils/bbox-helper"
 import CanvasHelper from "src/utils/canvas-helper"
 import CanvasExtension from './canvas-extension'
@@ -13,10 +14,12 @@ const ARROW_SIDE_MAPPINGS: Record<string, NodeSide> = {
   'ArrowLeft': 'left',
   'ArrowUp': 'top'
 }
+const LETTER_SHORTCUTS = 'abcdefghijklmnopqrstuvwxy';
 
 export default class PresentationCanvasExtension extends CanvasExtension {
   savedViewport: { x: number, y: number, zoom: number } = { x: 0, y: 0, zoom: 1 }
   isPresentationMode = false
+  isWaitingForLetterInput = false
   visitedNodeIds: string[] = []
   traveledEdges: string[] = []
   fullscreenListener: ((e: Event) => void) | null = null
@@ -299,16 +302,63 @@ export default class PresentationCanvasExtension extends CanvasExtension {
         return
       }
 
+      if (this.isWaitingForLetterInput) {
+        const fromNodeId = this.visitedNodeIds.last()
+        if (!fromNodeId)
+          return
+
+        const fromNode = canvas.nodes.get(fromNodeId)
+        if (!fromNode)
+          return
+        
+        try {
+          const letterShortcutIndex = LETTER_SHORTCUTS.indexOf(e.key);
+
+          if (letterShortcutIndex === -1) 
+            throw new Error()
+
+          const edges = this.getEdgesForNodeSorted(canvas, fromNode);
+          const selectedEdge = edges[letterShortcutIndex];
+
+          if (!selectedEdge)
+            throw new Error()
+
+          this.traveledEdges.push(selectedEdge.edge.getData().id)
+          this.visitedNodeIds.push(selectedEdge.node.getData().id)
+          void this.animateNodeTransition(canvas, fromNode, selectedEdge.node)
+          this.hideJumpKeys(canvas)
+        } catch {
+          // Could not find matching edge, show no-op animation and hide
+          void this.animateNodeTransition(canvas, fromNode, fromNode)
+          this.hideJumpKeys(canvas);
+        }
+      }
+
       if (this.plugin.settings.getSetting('useArrowKeysToChangeSlides')) {
         const direction = ARROW_SIDE_MAPPINGS[e.key]
-        if (!direction) return
-
-        this.nextNode(canvas, direction)
+        if (direction) {
+          this.nextNode(canvas, direction)
+          return;
+        }
       }
 
       if (this.plugin.settings.getSetting('usePgUpPgDownKeysToChangeSlides')) {
-        if (e.key === 'PageDown') this.nextNode(canvas)
-        else if (e.key === 'PageUp') this.previousNode(canvas)
+        if (e.key === 'PageDown') {
+          this.nextNode(canvas)
+          return
+        }
+
+        if (e.key === 'PageUp') {
+          this.previousNode(canvas)
+          return
+        }
+      }
+
+      if (this.plugin.settings.getSetting('useLetterKeysToChangeSlides')) {
+        if (e.key === 'j') {
+          this.showJumpKeys(canvas);
+          return
+        }
       }
     }
 
@@ -341,14 +391,82 @@ export default class PresentationCanvasExtension extends CanvasExtension {
     if (this.presentationUsesFullscreen)
       await sleep(500)
 
-    // Zoom to first node
-    const startNodeId = this.visitedNodeIds.first()
+    // Zoom to current node
+    const startNodeId = this.visitedNodeIds.last()
     if (!startNodeId) return
 
     const startNode = canvas.nodes.get(startNodeId)
     if (!startNode) return
 
     void this.animateNodeTransition(canvas, undefined, startNode)
+  }
+
+  private getEdgesForNodeSorted(canvas: Canvas, node: CanvasNode) {
+    return canvas.getEdgesForNode(node).map((edge: CanvasEdge) => {
+        const toNode = edge.from.node.id === node.id ? edge.to.node : edge.from.node;
+        const direction = edge.from.node.id === node.id ? 'from' : 'to';
+        const label = edge.label || ((toNode.getData() as CanvasGroupNodeData).label);
+        return { node: toNode, edge, label, side: edge[direction].side  }
+      }).sort(({ label: labelA }, { label: labelB }) => {
+        if (!labelA) return 1
+        if (!labelB) return -1
+
+        return labelA.localeCompare(labelB)
+      })
+  }
+
+  private showJumpKeys(canvas: Canvas) {
+    this.isWaitingForLetterInput = true;
+
+    const fromNodeId = this.visitedNodeIds.last()
+    if (!fromNodeId) return
+
+    const fromNode = canvas.nodes.get(fromNodeId)
+    if (!fromNode) return
+
+    const edges = this.getEdgesForNodeSorted(canvas, fromNode);
+
+    if (edges.length > LETTER_SHORTCUTS.length) {
+      console.warn('too many edges to generate shortcuts!');
+      this.isWaitingForLetterInput = false;
+      return;
+    }
+
+    const sides: Record<NodeSide, string[]> = {
+      left: [],
+      right: [],
+      top: [],
+      bottom: []
+    };
+
+    edges.forEach(({ node, edge, label, side }, i) => {
+      sides[side].push(`${LETTER_SHORTCUTS[i]}: ${label || node.getData().type}`);
+    });
+
+    const bbox = fromNode.getBBox();
+
+    for (const [side, labels] of Object.entries(sides)) {
+      if (labels.length === 0) continue
+
+      const center = BBoxHelper.getCenterOfBBoxSide(bbox, side as Side);
+      const jumpLabelEl = canvas.canvasEl.createEl('div', { cls: 'jump-key-tooltip' })
+      labels.forEach((label) => {
+        const labelEl = jumpLabelEl.createEl('span');
+        labelEl.textContent = label;
+      });
+
+      const offsetY = side === 'top' ? '20%' : side === 'bottom' ? '80%' : '50%';
+      const offsetX = side === 'left' ? '20%' : side === 'right' ? '80%' : '50%';
+      jumpLabelEl.setCssStyles({ transform: `translate(calc(${center.x}px - ${offsetX}), calc(${center.y}px - ${offsetY}))` });
+    }
+
+  }
+
+  private hideJumpKeys(canvas: Canvas) {
+    this.isWaitingForLetterInput = false;
+
+    const tooltips = Array.from(canvas.canvasEl.querySelectorAll('.jump-key-tooltip'));
+    tooltips.forEach((el) => canvas.canvasEl.removeChild(el));
   }
 
   private endPresentation(canvas: Canvas) {
@@ -381,6 +499,7 @@ export default class PresentationCanvasExtension extends CanvasExtension {
       canvas.setViewport(this.savedViewport.x, this.savedViewport.y, this.savedViewport.zoom)
 
     this.isPresentationMode = false
+    this.hideJumpKeys(canvas)
     this.presentationUsesFullscreen = false
   }
 

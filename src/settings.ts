@@ -92,6 +92,7 @@ export interface AdvancedCanvasPluginSettingsValues {
   resetViewportOnPresentationEnd: boolean
   useArrowKeysToChangeSlides: boolean
   usePgUpPgDownKeysToChangeSlides: boolean
+  useLetterKeysToChangeSlides: boolean;
   useDirectionalSlideNavigation: boolean
   zoomToSlideWithoutPadding: boolean
   useUnclampedZoomWhilePresenting: boolean
@@ -198,6 +199,7 @@ export const DEFAULT_SETTINGS_VALUES: AdvancedCanvasPluginSettingsValues = {
   useArrowKeysToChangeSlides: true,
   usePgUpPgDownKeysToChangeSlides: true,
   useDirectionalSlideNavigation: false,
+  useLetterKeysToChangeSlides: false,
   zoomToSlideWithoutPadding: true,
   useUnclampedZoomWhilePresenting: false,
   fullscreenPresentationEnabled: true,
@@ -926,6 +928,14 @@ export class AdvancedCanvasPluginSettingTab extends PluginSettingTab {
                 control: {
                   type: 'toggle',
                   key: 'useDirectionalSlideNavigation'
+                }
+              },
+              {
+                name: 'Use letter keys for slide navigation',
+                desc: 'Pressing the J key will show a list of edges connected to the current slide, with a corresponding letter key to press to jump directly to the connected node.',
+                control: {
+                  type: 'toggle',
+                  key: 'useLetterKeysToChangeSlides'
                 }
               },
               {

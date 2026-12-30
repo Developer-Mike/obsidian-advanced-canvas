@@ -1,5 +1,5 @@
 .canvas-wrapper[data-allow-floating-edge-creation="true"] .canvas.is-connecting {
-  .canvas-node:not(.canvas-node-group) {
+  .canvas-node {
     &::after {
       all: unset;
       content: "";
