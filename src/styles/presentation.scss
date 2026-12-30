@@ -27,3 +27,19 @@
   color: var(--color-green);
   background-color: rgba(var(--color-green-rgb), 0.1);
 }
+
+.jump-key-tooltip {
+  position: absolute;
+  background: rgba(0,0,0,0.6);
+  border-radius: 8px;
+  padding: 8px 12px;
+  z-index: 99999;
+  max-width: 300px;
+
+  > span {
+    display: inline-block;
+    text-align: center;
+    width: 100%;
+    line-height: 1.1;
+  }
+}
