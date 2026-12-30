@@ -932,7 +932,7 @@ export class AdvancedCanvasPluginSettingTab extends PluginSettingTab {
               },
               {
                 name: 'Use letter keys for slide navigation',
-                desc: 'Pressing the J key will show a list of edges connecting to another slide, with a corresponding letter key to press to jump directly to it.',
+                desc: 'Pressing the J key will show a list of edges connected to the current slide, with a corresponding letter key to press to jump directly to the connected node.',
                 control: {
                   type: 'toggle',
                   key: 'useLetterKeysToChangeSlides'

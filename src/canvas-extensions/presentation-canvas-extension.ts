@@ -1,4 +1,4 @@
-import { Menu, Notice, displayTooltip } from 'obsidian'
+import { Menu, Notice } from 'obsidian'
 import { BBox, Canvas, CanvasEdge, CanvasElement, CanvasNode, Position, Size } from 'src/@types/Canvas'
 import { CanvasGroupNodeData, Side } from 'src/@types/AdvancedJsonCanvas'
 import BBoxHelper from "src/utils/bbox-helper"
@@ -14,7 +14,7 @@ const ARROW_SIDE_MAPPINGS: Record<string, NodeSide> = {
   'ArrowLeft': 'left',
   'ArrowUp': 'top'
 }
-const LETTER_SHORTCUTS = 'abcdefghijklmnopqrstuvwxyZABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const LETTER_SHORTCUTS = 'abcdefghijklmnopqrstuvwxy';
 
 export default class PresentationCanvasExtension extends CanvasExtension {
   savedViewport: { x: number, y: number, zoom: number } = { x: 0, y: 0, zoom: 1 }
@@ -22,7 +22,6 @@ export default class PresentationCanvasExtension extends CanvasExtension {
   isWaitingForLetterInput = false
   visitedNodeIds: string[] = []
   traveledEdges: string[] = []
-  edgeLabels: Map<string, string> = new Map()
   fullscreenListener: ((e: Event) => void) | null = null
   fullscreenModalObserver: MutationObserver | null = null
   presentationUsesFullscreen = false
@@ -304,8 +303,6 @@ export default class PresentationCanvasExtension extends CanvasExtension {
       }
 
       if (this.isWaitingForLetterInput) {
-        const letterShortcutIndex = LETTER_SHORTCUTS.indexOf(e.key);
-
         const fromNodeId = this.visitedNodeIds.last()
         if (!fromNodeId)
           return
@@ -315,6 +312,8 @@ export default class PresentationCanvasExtension extends CanvasExtension {
           return
         
         try {
+          const letterShortcutIndex = LETTER_SHORTCUTS.indexOf(e.key);
+
           if (letterShortcutIndex === -1) 
             throw new Error()
 
@@ -329,7 +328,7 @@ export default class PresentationCanvasExtension extends CanvasExtension {
           void this.animateNodeTransition(canvas, fromNode, selectedEdge.node)
           this.hideJumpKeys(canvas)
         } catch {
-          // Could not find matching edge
+          // Could not find matching edge, show no-op animation and hide
           void this.animateNodeTransition(canvas, fromNode, fromNode)
           this.hideJumpKeys(canvas);
         }
@@ -392,8 +391,8 @@ export default class PresentationCanvasExtension extends CanvasExtension {
     if (this.presentationUsesFullscreen)
       await sleep(500)
 
-    // Zoom to first node
-    const startNodeId = this.visitedNodeIds.first()
+    // Zoom to current node
+    const startNodeId = this.visitedNodeIds.last()
     if (!startNodeId) return
 
     const startNode = canvas.nodes.get(startNodeId)
@@ -427,7 +426,7 @@ export default class PresentationCanvasExtension extends CanvasExtension {
 
     const edges = this.getEdgesForNodeSorted(canvas, fromNode);
 
-    if (edges.length > 48) {
+    if (edges.length > LETTER_SHORTCUTS.length) {
       console.warn('too many edges to generate shortcuts!');
       this.isWaitingForLetterInput = false;
       return;
@@ -441,7 +440,7 @@ export default class PresentationCanvasExtension extends CanvasExtension {
     };
 
     edges.forEach(({ node, edge, label, side }, i) => {
-      sides[side].push(`${LETTER_SHORTCUTS[i]}: ${label}`);
+      sides[side].push(`${LETTER_SHORTCUTS[i]}: ${label || node.getData().type}`);
     });
 
     const bbox = fromNode.getBBox();
